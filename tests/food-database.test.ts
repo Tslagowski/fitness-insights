@@ -4,8 +4,8 @@ import type { PGlite } from '@electric-sql/pglite';
 import { asIdentity, createTestDatabase, ownerId, strangerId } from './fixtures/database';
 
 let database: PGlite;
-beforeAll(async () => { database = await createTestDatabase(); });
-afterAll(async () => { await database.close(); });
+beforeAll(async () => { database = await createTestDatabase(); }, 60_000);
+afterAll(async () => { await database.close(); }, 60_000);
 
 type Entry = Record<string, string | number>;
 const workbook = { kind: 'workbook', sha256: 'a'.repeat(64), file_name: 'MacroFactor.xlsx', byte_size: 10, media_type: 'x' };

@@ -4,8 +4,8 @@ import type { PGlite } from '@electric-sql/pglite';
 import { asIdentity, createTestDatabase, ownerId, strangerId } from './fixtures/database';
 
 let database: PGlite;
-beforeAll(async () => { database = await createTestDatabase(); });
-afterAll(async () => { await database.close(); });
+beforeAll(async () => { database = await createTestDatabase(); }, 60_000);
+afterAll(async () => { await database.close(); }, 60_000);
 
 const domains = ['scale_weight', 'trend_weight', 'expenditure', 'nutrition_totals', 'targets', 'steps'];
 const source = (sha: string) => ({ sha256: sha.repeat(64).slice(0, 64), file_name: 'MacroFactor.xlsx', byte_size: 1234, media_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

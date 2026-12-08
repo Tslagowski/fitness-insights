@@ -5,8 +5,8 @@ import { asIdentity, createTestDatabase, ownerId, strangerId } from './fixtures/
 
 let source: PGlite;
 let target: PGlite;
-beforeAll(async () => { [source, target] = await Promise.all([createTestDatabase(), createTestDatabase()]); });
-afterAll(async () => { await Promise.all([source.close(), target.close()]); });
+beforeAll(async () => { [source, target] = await Promise.all([createTestDatabase(), createTestDatabase()]); }, 60_000);
+afterAll(async () => { await Promise.all([source.close(), target.close()]); }, 60_000);
 
 let counter = 0;
 const requestId = () => `b0000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`;

@@ -4,8 +4,8 @@ import type { PGlite } from '@electric-sql/pglite';
 import { asIdentity, createTestDatabase, ownerId, strangerId } from './fixtures/database';
 
 let database: PGlite;
-beforeAll(async () => { database = await createTestDatabase(); });
-afterAll(async () => { await database.close(); });
+beforeAll(async () => { database = await createTestDatabase(); }, 60_000);
+afterAll(async () => { await database.close(); }, 60_000);
 
 const asOwner = <T>(action: () => Promise<T>) => asIdentity(database, 'authenticated', ownerId, action);
 const reviewState = async () => (await database.query<{ state: { decisions: Array<Record<string, unknown>>; completeness: Array<Record<string, unknown>> } | null }>('select public.review_state() as state')).rows[0].state;

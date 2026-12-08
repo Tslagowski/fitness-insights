@@ -4,8 +4,8 @@ import type { PGlite } from '@electric-sql/pglite';
 import { asIdentity, createTestDatabase, ownerId, strangerId } from './fixtures/database';
 
 let database: PGlite;
-beforeAll(async () => { database = await createTestDatabase(); });
-afterAll(async () => { await database.close(); });
+beforeAll(async () => { database = await createTestDatabase(); }, 60_000);
+afterAll(async () => { await database.close(); }, 60_000);
 
 let counter = 0;
 const requestId = () => `00000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`;

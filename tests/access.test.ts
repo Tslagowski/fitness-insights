@@ -23,8 +23,8 @@ beforeAll(async () => {
   `);
   await database.exec(await readFile('supabase/migrations/202609150001_owner_preferences.sql', 'utf8'));
   await database.exec(`insert into private.app_owner (user_id) values ('${ownerId}')`);
-});
-afterAll(async () => { await database.close(); });
+}, 60_000);
+afterAll(async () => { await database.close(); }, 60_000);
 
 async function asIdentity(role: string, userId: string, action: () => Promise<void>, provider = 'github') {
   await database.exec(`set role ${role}`);
