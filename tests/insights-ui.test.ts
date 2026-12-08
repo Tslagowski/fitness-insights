@@ -8,7 +8,7 @@ import { seededGateway } from './fixtures/insights-gateway';
 import { go } from './fixtures/navigation';
 
 const mounted: VueWrapper[] = [];
-afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()); window.location.hash = ''; });
+afterEach(() => { vi.useRealTimers(); mounted.splice(0).forEach((wrapper) => wrapper.unmount()); window.location.hash = ''; });
 const yesterday = addDays(reportingToday(), -1);
 
 /** Opens Insights and taps the topic's card (default: Weight phases). */
@@ -94,6 +94,9 @@ test('over-target days rank foods and times of day from food detail', async () =
 });
 
 test('protein per lb shows the ratio, target consistency, weekly series, and missed days', async () => {
+  // Pin the clock: the window's weekday mix (and so the target-met count) depends on the run date.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-07T19:00:00Z'));
   const app = await open(await seededGateway(), 'Protein per lb');
   const section = app.find('[aria-labelledby="protein-heading"]');
   expect(section.text()).toContain('Method protein-per-lb-v1');
