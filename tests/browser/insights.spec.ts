@@ -68,7 +68,9 @@ test('protein per lb on a phone: tiles, weekly chart, and missed-day rows', asyn
   const { context, page } = await insightsPage(browser);
   await choose(page, 'Protein per lb');
   const section = page.locator('section', { has: page.getByRole('heading', { name: 'Protein per pound' }) });
-  await expect(section.locator('.metric-tile').nth(1)).toContainText('60 of 84 days');
+  // The seed's 20 g protein bar two days before yesterday meets the target when it lands on a weekend.
+  const barDay = new Date(`${shift(denverToday, -3)}T00:00:00Z`).getUTCDay();
+  await expect(section.locator('.metric-tile').nth(1)).toContainText(`${barDay === 0 || barDay === 6 ? 61 : 60} of 84 days`);
   await expect(section.locator('.category-line')).toHaveCount(1);
   await expect(section.locator('.data-row')).toHaveCount(20);
   await expect(section.locator('.data-row').first()).toContainText('of 160 g');

@@ -14,20 +14,20 @@
     "check:safety": "node scripts/check-public-safety.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.116.0",
-    "fflate": "0.8.3",
-    "vue": "3.5.42"
+    "@supabase/supabase-js": "2.120.0",
+    "fflate": "0.8.4",
+    "vue": "3.5.47"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
-    "@playwright/test": "1.63.0",
-    "@types/node": "22.20.3",
-    "@vitejs/plugin-vue": "6.0.9",
-    "@vue/test-utils": "2.5.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vue/test-utils": "2.6.0",
     "jsdom": "30.0.1",
     "typescript": "5.9.3",
-    "vite": "8.3.0",
-    "vitest": "5.0.1",
-    "vue-tsc": "3.3.11"
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.1"
   }
 }
