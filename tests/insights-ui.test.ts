@@ -1,15 +1,16 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from '../src/App.vue';
 import { addDays } from '../src/analysis/eligibility';
-import { reportingToday } from '../src/import/preview';
 import { MemoryGateway } from './fixtures/memory-gateway';
 import { seededGateway } from './fixtures/insights-gateway';
 import { go } from './fixtures/navigation';
 
 const mounted: VueWrapper[] = [];
-afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()); window.location.hash = ''; });
-const yesterday = addDays(reportingToday(), -1);
+// Pin the clock (Date only, so promises and waitFor keep working) so the seed, import timestamp, and eligibility share one reporting date even across Denver midnight.
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-06-10T18:00:00Z')); });
+afterEach(() => { mounted.splice(0).forEach((wrapper) => wrapper.unmount()); window.location.hash = ''; vi.useRealTimers(); });
+const yesterday = '2026-06-09';
 
 /** Opens Insights and taps the topic's card (default: Weight phases). */
 async function open(gateway: MemoryGateway, topic = 'Weight phases') {
