@@ -11,7 +11,7 @@ import type { WorkoutDay, WorkoutSet } from '../../src/import/workout';
  * - Monday/Wednesday/Friday workouts: Bench Press, Back Squat, Cable Row, Assisted Pull-Up, Plank.
  */
 const shift = (date: string, days: number) => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10); };
-const weekday = (date: string) => { const [y, m, d] = date.split('-').map(Number); return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; };
+export const weekday = (date: string) => { const [y, m, d] = date.split('-').map(Number); return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; };
 export const seedDays = 168;
 
 export interface InsightsSeed { daily: DailyRecord[]; food: FoodDay[]; workouts: WorkoutDay[]; first: string }

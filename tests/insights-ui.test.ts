@@ -5,6 +5,7 @@ import { addDays } from '../src/analysis/eligibility';
 import { reportingToday } from '../src/import/preview';
 import { MemoryGateway } from './fixtures/memory-gateway';
 import { seededGateway } from './fixtures/insights-gateway';
+import { weekday } from './fixtures/insights-seed';
 import { go } from './fixtures/navigation';
 
 const mounted: VueWrapper[] = [];
@@ -100,8 +101,10 @@ test('protein per lb shows the ratio, target consistency, weekly series, and mis
   const tiles = section.findAll('.metric-tile');
   expect(tiles[0].text()).toMatch(/0\.\d\d g\/lb/);
   // Weekends (140 g) miss the 160 g target; weekdays (170 g) meet it: 60 of 84 days.
-  expect(tiles[1].text()).toContain('60 of 84 days');
-  expect(section.find('h3.subheading').text()).toContain('(24)');
+  // The undated protein bar (+20 g, two days before yesterday) lifts a weekend day to 162 g, so it counts as met.
+  const barOnWeekend = weekday(addDays(yesterday, -2)) >= 5;
+  expect(tiles[1].text()).toContain(`${barOnWeekend ? 61 : 60} of 84 days`);
+  expect(section.find('h3.subheading').text()).toContain(`(${barOnWeekend ? 23 : 24})`);
   expect(section.find('tbody tr').text()).toMatch(/14\d g160 g−\d+ g/);
   expect(section.text()).toContain('no other amount is recommended');
 });
