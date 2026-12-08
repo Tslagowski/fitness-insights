@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { denverToday, insightsPage, shift } from './insights-mock';
+import { weekday } from '../fixtures/insights-seed';
 
 // Tickets 16-25 on a 390px phone: each topic renders without horizontal scrolling.
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -68,7 +69,9 @@ test('protein per lb on a phone: tiles, weekly chart, and missed-day rows', asyn
   const { context, page } = await insightsPage(browser);
   await choose(page, 'Protein per lb');
   const section = page.locator('section', { has: page.getByRole('heading', { name: 'Protein per pound' }) });
-  await expect(section.locator('.metric-tile').nth(1)).toContainText('60 of 84 days');
+  // The undated protein bar (+20 g, two days before yesterday) lifts a weekend day to 162 g, so it counts as met.
+  const barOnWeekend = weekday(shift(denverToday, -3)) >= 5;
+  await expect(section.locator('.metric-tile').nth(1)).toContainText(`${barOnWeekend ? 61 : 60} of 84 days`);
   await expect(section.locator('.category-line')).toHaveCount(1);
   await expect(section.locator('.data-row')).toHaveCount(20);
   await expect(section.locator('.data-row').first()).toContainText('of 160 g');
