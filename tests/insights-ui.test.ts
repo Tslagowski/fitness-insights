@@ -99,9 +99,12 @@ test('protein per lb shows the ratio, target consistency, weekly series, and mis
   expect(section.text()).toContain('Method protein-per-lb-v1');
   const tiles = section.findAll('.metric-tile');
   expect(tiles[0].text()).toMatch(/0\.\d\d g\/lb/);
-  // Weekends (140 g) miss the 160 g target; weekdays (170 g) meet it: 60 of 84 days.
-  expect(tiles[1].text()).toContain('60 of 84 days');
-  expect(section.find('h3.subheading').text()).toContain('(24)');
+  // Weekends (140 g) miss the 160 g target; weekdays (170 g) meet it: 60 of 84 days. The seeded 20 g protein bar
+  // (two days before the seed's last day) lifts a weekend day to 162 g, so it also meets the target when it lands on one.
+  const barDay = new Date(`${addDays(yesterday, -2)}T00:00:00Z`).getUTCDay();
+  const met = barDay === 0 || barDay === 6 ? 61 : 60;
+  expect(tiles[1].text()).toContain(`${met} of 84 days`);
+  expect(section.find('h3.subheading').text()).toContain(`(${84 - met})`);
   expect(section.find('tbody tr').text()).toMatch(/14\d g160 g−\d+ g/);
   expect(section.text()).toContain('no other amount is recommended');
 });
