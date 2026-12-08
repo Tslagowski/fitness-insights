@@ -5,6 +5,7 @@ import { addDays } from '../src/analysis/eligibility';
 import { reportingToday } from '../src/import/preview';
 import { MemoryGateway } from './fixtures/memory-gateway';
 import { seededGateway } from './fixtures/insights-gateway';
+import { insightsSeed } from './fixtures/insights-seed';
 import { go } from './fixtures/navigation';
 
 const mounted: VueWrapper[] = [];
@@ -99,7 +100,7 @@ test('protein per lb shows the ratio, target consistency, weekly series, and mis
   expect(section.text()).toContain('Method protein-per-lb-v1');
   const tiles = section.findAll('.metric-tile');
   expect(tiles[0].text()).toMatch(/0\.\d\d g\/lb/);
-  // Weekends (140 g) miss the 160 g target; weekdays (170 g) meet it: 60 of 84 days.
+  // Weekends (detail 142 g) miss the 160 g target; weekdays (170 g) meet it: 60 of 84 days.
   expect(tiles[1].text()).toContain('60 of 84 days');
   expect(section.find('h3.subheading').text()).toContain('(24)');
   expect(section.find('tbody tr').text()).toMatch(/14\d g160 g−\d+ g/);
@@ -297,4 +298,17 @@ test('insights open on a grid of topic cards with headline results, and a topic 
   expect(app.find('[aria-labelledby="protein-heading"]').exists()).toBe(true);
   expect(app.find('.back-link').attributes('href')).toBe('#insights');
   expect(app.find('.insight-grid').exists()).toBe(false);
+});
+
+test('seeded food detail keeps weekend protein under target whatever weekday the history ends on', () => {
+  // The untimed protein bar sits three days before the end; with protein it once lifted a weekend day to 162 g,
+  // which made the "60 of 84 days" count depend on today's date.
+  for (let offset = 0; offset < 7; offset += 1) {
+    const seed = insightsSeed(addDays('2026-12-01', offset));
+    for (const day of seed.food) {
+      const total = day.entries.reduce((sum, entry) => sum + Number(entry['Protein (g)']), 0);
+      const weekend = [0, 6].includes(new Date(`${day.date}T00:00:00Z`).getUTCDay());
+      expect(weekend ? total < 160 : total >= 160, `${day.date} totals ${total} g`).toBe(true);
+    }
+  }
 });
